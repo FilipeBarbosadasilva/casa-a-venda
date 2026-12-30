@@ -12,7 +12,7 @@
 <main>
 <div class="hero">
   <div>
-    <div class="foto" id="foto"><div><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><p>Fotos da casa em breve</p></div></div>
+    <div class="foto" id="foto" role="button" tabindex="-1" aria-label="Abrir galeria de fotos" aria-disabled="true"><div><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><p>Fotos da casa em breve</p></div></div>
     <div class="thumbs" id="thumbs"></div>
   </div>
   <div class="card">
@@ -27,6 +27,17 @@
     <p class="local" style="margin:12px 0 0;text-align:center">Falar com <b>Filipe Barbosa</b> ou <b>Isabel Marques</b><br>(81) 98902-0084</p>
   </div>
 </div>
+<dialog class="galeria-modal" id="galeria-modal" aria-labelledby="galeria-titulo">
+  <div class="galeria-conteudo">
+    <h2 class="sr-only" id="galeria-titulo">Galeria de fotos</h2>
+    <button class="galeria-toggle" id="galeria-toggle" type="button" aria-label="Pausar apresentação automática">Pausar</button>
+    <button class="galeria-fechar" id="galeria-fechar" type="button" aria-label="Fechar galeria">×</button>
+    <button class="galeria-nav galeria-anterior" id="galeria-anterior" type="button" aria-label="Foto anterior">‹</button>
+    <img id="foto-ampliada" alt="">
+    <button class="galeria-nav galeria-proxima" id="galeria-proxima" type="button" aria-label="Próxima foto">›</button>
+    <p class="galeria-contador" id="galeria-contador" aria-live="off"></p>
+  </div>
+</dialog>
 <section class="card" id="videos" hidden><h2>Vídeos da casa</h2><div id="lista-videos"></div></section>
 <section class="card" id="sobre" hidden><h2>Sobre a casa</h2><ul id="itens" style="padding-left:20px"></ul></section>
 <section class="card">

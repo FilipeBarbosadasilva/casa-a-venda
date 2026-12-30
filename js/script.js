@@ -2,7 +2,29 @@
 const IMOVEL = {
   preco: "R$ 290.000",
   telefone: "81989020084",// só números, com DDD: "81XXXXXXXXX"
-  fotos: [],      // ex.: ["fachada.jpg","sala.jpg"]
+  fotos: [
+    "img/WhatsApp Image 2026-12-30 at 12.16.56.jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.56 (1).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.55.jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.55 (1).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.55 (2).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.55 (3).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.54.jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.54 (1).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.53.jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.53 (1).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.53 (2).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.53 (3).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.52.jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.52 (1).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.52 (2).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.51.jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.50.jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.50 (1).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.47.jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.47 (1).jpeg",
+    "img/WhatsApp Image 2026-12-30 at 12.16.46.jpeg"
+  ],
   detalhes: ["4 quartos no total", "1 deles é suíte", "1 quarto individual separado", "Terreno: 351 m² (13 m × 27 m, conforme certidão de 1972; medidas atuais a confirmar)", "Área construída não informada nos documentos enviados", "Boa localização", "Próximo à CEASA", "Próximo ao Hospital da Mulher do Recife"] // ex.: ["2 quartos","Garagem"]
 };
 const $ = id => document.getElementById(id);
@@ -15,11 +37,68 @@ for (const a of [$("zap"), $("zap2")]) {
   } else a.setAttribute("aria-disabled","true");
 }
 if (IMOVEL.telefone) { $("ligar").hidden = false; $("ligar").href = "tel:+55" + IMOVEL.telefone; }
+let fotoAtual = 0;
+let carrosselTimer = null;
+const galeriaModal = $("galeria-modal");
+const botaoCarrossel = $("galeria-toggle");
 function mostrar(i){
-  const img = new Image(); img.src = IMOVEL.fotos[i]; img.alt = "Foto " + (i+1) + " da casa";
+  if (!IMOVEL.fotos.length) return;
+  fotoAtual = (i + IMOVEL.fotos.length) % IMOVEL.fotos.length;
+  const img = new Image();
   $("foto").replaceChildren(img);
-  [...$("thumbs").children].forEach((b,j)=>b.setAttribute("aria-pressed", i===j));
+  img.src = IMOVEL.fotos[fotoAtual];
+  img.alt = "Foto " + (fotoAtual + 1) + " da casa";
+  $("foto").setAttribute("aria-label", "Ampliar foto " + (fotoAtual + 1) + " da casa");
+  [...$("thumbs").children].forEach((b,j)=>b.setAttribute("aria-pressed", fotoAtual===j));
+  $("foto-ampliada").src = IMOVEL.fotos[fotoAtual];
+  $("foto-ampliada").alt = "Foto " + (fotoAtual + 1) + " da casa";
+  $("galeria-contador").textContent = (fotoAtual + 1) + " / " + IMOVEL.fotos.length;
+  const bloquearNavegacao = IMOVEL.fotos.length < 2;
+  $("galeria-anterior").disabled = bloquearNavegacao;
+  $("galeria-proxima").disabled = bloquearNavegacao;
+  botaoCarrossel.disabled = bloquearNavegacao;
 }
+function definirCarrossel(ativo) {
+  if (carrosselTimer !== null) clearInterval(carrosselTimer);
+  carrosselTimer = null;
+  if (ativo && IMOVEL.fotos.length > 1) {
+    carrosselTimer = setInterval(() => mostrar(fotoAtual + 1), 4000);
+  }
+  botaoCarrossel.textContent = carrosselTimer ? "Pausar" : "Reproduzir";
+  botaoCarrossel.setAttribute("aria-label", carrosselTimer ? "Pausar apresentação automática" : "Reproduzir apresentação automática");
+}
+function abrirGaleria(i = fotoAtual) {
+  if (!IMOVEL.fotos.length) return;
+  mostrar(i);
+  if (!galeriaModal.open) {
+    galeriaModal.showModal();
+    definirCarrossel(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+}
+$("foto").addEventListener("click", () => abrirGaleria());
+$("foto").addEventListener("keydown", event => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    abrirGaleria();
+  }
+});
+$("galeria-fechar").addEventListener("click", () => galeriaModal.close());
+$("galeria-toggle").addEventListener("click", () => definirCarrossel(carrosselTimer === null));
+$("galeria-anterior").addEventListener("click", () => mostrar(fotoAtual - 1));
+$("galeria-proxima").addEventListener("click", () => mostrar(fotoAtual + 1));
+galeriaModal.addEventListener("close", () => definirCarrossel(false));
+galeriaModal.addEventListener("click", event => {
+  if (event.target === galeriaModal) galeriaModal.close();
+});
+galeriaModal.addEventListener("keydown", event => {
+  if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    mostrar(fotoAtual - 1);
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    mostrar(fotoAtual + 1);
+  }
+});
 // Coloque na pasta img os arquivos foto1.jpg ... foto20.jpg e video1.mp4 ... video5.mp4.
 function testar(tipo, url) {
   return new Promise(ok => {
@@ -37,13 +116,21 @@ async function primeiro(tipo, nome, extensoes) {
 const buscar = (tipo, prefixo, total, ext) =>
   Promise.all(Array.from({length: total}, (_, i) => primeiro(tipo, prefixo + (i + 1), ext))).then(r => r.filter(Boolean));
 
-buscar("img", "img/foto", 20, ["jpg","jpeg","png","JPG"]).then(fotos => {
-  IMOVEL.fotos = fotos;
+Promise.all(IMOVEL.fotos.map(foto => testar("img", foto))).then(resultados => {
+  IMOVEL.fotos = resultados.filter(Boolean);
+  const fotos = IMOVEL.fotos;
   fotos.forEach((f,i) => {
     const b = document.createElement("button"), img = new Image();
-    img.src = f; img.alt = "Ver foto " + (i+1); b.append(img); b.onclick = () => mostrar(i); $("thumbs").append(b);
+    b.type = "button";
+    b.setAttribute("aria-label", "Ver foto " + (i + 1));
+    b.setAttribute("aria-pressed", "false");
+    img.src = f; img.alt = ""; b.append(img); b.onclick = () => mostrar(i); $("thumbs").append(b);
   });
-  if (fotos.length) mostrar(0);
+  if (fotos.length) {
+    $("foto").setAttribute("tabindex", "0");
+    $("foto").setAttribute("aria-disabled", "false");
+    mostrar(0);
+  }
 });
 buscar("video", "img/video", 5, ["mp4","MP4"]).then(videos => {
   videos.forEach(v => {
