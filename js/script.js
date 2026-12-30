@@ -116,22 +116,14 @@ async function primeiro(tipo, nome, extensoes) {
 const buscar = (tipo, prefixo, total, ext) =>
   Promise.all(Array.from({length: total}, (_, i) => primeiro(tipo, prefixo + (i + 1), ext))).then(r => r.filter(Boolean));
 
-Promise.all(IMOVEL.fotos.map(foto => testar("img", foto))).then(resultados => {
-  IMOVEL.fotos = resultados.filter(Boolean);
-  const fotos = IMOVEL.fotos;
-  fotos.forEach((f,i) => {
-    const b = document.createElement("button"), img = new Image();
-    b.type = "button";
-    b.setAttribute("aria-label", "Ver foto " + (i + 1));
-    b.setAttribute("aria-pressed", "false");
-    img.src = f; img.alt = ""; b.append(img); b.onclick = () => mostrar(i); $("thumbs").append(b);
-  });
-  if (fotos.length) {
-    $("foto").setAttribute("tabindex", "0");
-    $("foto").setAttribute("aria-disabled", "false");
-    mostrar(0);
-  }
+IMOVEL.fotos.forEach((f,i) => {
+  const b = document.createElement("button"), img = new Image();
+  b.type = "button";
+  b.setAttribute("aria-label", "Ver foto " + (i + 1));
+  b.setAttribute("aria-pressed", "false");
+  img.src = f; img.alt = ""; b.append(img); b.onclick = () => mostrar(i); $("thumbs").append(b);
 });
+if (IMOVEL.fotos.length) mostrar(0);
 buscar("video", "img/video", 5, ["mp4","MP4"]).then(videos => {
   videos.forEach(v => {
     const el = document.createElement("video");
